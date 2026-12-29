@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Yılbaşı Sandığı</title>
+    <style>
+        :root {
+            --bg-dark: #090b10;
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.45);
+            --card-bg: rgba(12, 15, 22, 0.82);
+            --text-light: #f3ede0;
+            --error: #ff5c5c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Arka Plan Sandık Görseli */
+        #bg-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        #bg-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: filter 1.2s ease, opacity 0.8s ease, transform 1.2s ease;
+        }
+
+        .blurred {
+            filter: blur(18px) brightness(0.6);
+            transform: scale(1.06);
+        }
+
+        .clear {
+            filter: blur(0px) brightness(0.95);
+            transform: scale(1);
+        }
+
+        #atmosphere-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease, background 0.8s ease;
+        }
+
+        /* Altın Işık Hüzmesi Geçişi */
+        #shimmer-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            will-change: transform, opacity;
+            background: linear-gradient(
+                115deg,
+                transparent 20%,
+                rgba(255, 224, 130, 0.22) 45%,
+                rgba(255, 248, 220, 0.35) 50%,
+                rgba(212, 175, 55, 0.18) 55%,
+                transparent 80%
+            );
+            transform: translateX(-120%);
+            opacity: 0;
+        }
+
+        @keyframes goldenSweep {
+            0% { transform: translateX(-120%); opacity: 0; }
+            25% { opacity: 1; }
+            75% { opacity: 1; }
+            100% { transform: translateX(120%); opacity: 0; }
+        }
+        .shimmer-active {
+            animation: goldenSweep 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .overlay-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 560px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 18px;
+            padding: 32px 26px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.12);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1, h2 {
+            color: var(--gold);
+            margin-bottom: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        p {
+            line-height: 1.65;
+            font-size: 1.05rem;
+            color: #e5e7eb;
+            margin-bottom: 20px;
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            font-style: italic;
+            margin-top: -10px;
+            margin-bottom: 18px;
+            opacity: 0.9;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            background: rgba(0, 0, 0, 0.55);
+            color: var(--text-light);
+            font-size: 1.05rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #d4af37, #aa8420);
+            color: #090b10;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--gold-glow);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            margin-top: 14px;
+        }
+
+        .btn-outline:hover {
+            background: rgba(212, 175, 55, 0.15);
+        }
+
+        .error-msg {
+            color: var(--error);
+            font-size: 0.92rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .theme-name {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            letter-spacing: 0.7px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        /* --- SAHNE VE 6 GEÇİŞ ANİMASYONU --- */
+        .stage {
+            position: relative;
+            margin: 12px auto 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 380px;
+            perspective: 1200px;
+            touch-action: pan-y;
+        }
+
+        .memory-frame {
+            position: relative;
+            width: 100%;
+            max-width: 365px;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        @keyframes animFadeBlur {
+            0% { opacity: 0; filter: blur(18px); transform: scale(0.94); }
+            100% { opacity: 1; filter: blur(0px); transform: scale(1); }
+        }
+        @keyframes animFlipPage {
+            0% { opacity: 0; transform: rotateY(-85deg) scale(0.92); }
+            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+        }
+        @keyframes animZoomIn {
+            0% { opacity: 0; transform: scale(0.76); }
+            70% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes animSlideUp {
+            0% { opacity: 0; transform: translateY(38px) rotate(2.5deg); }
+            100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes animIrisReveal {
+            0% { opacity: 0.2; clip-path: circle(8% at 50% 50%); transform: scale(0.92); }
+            100% { opacity: 1; clip-path: circle(120% at 50% 50%); transform: scale(1); }
+        }
+        @keyframes animShimmerSettle {
+            0% { opacity: 0; transform: translateX(-28px) rotate(-3deg); filter: brightness(1.35); }
+            60% { opacity: 1; filter: brightness(1.12); }
+            100% { opacity: 1; transform: translateX(0) rotate(0deg); filter: brightness(1); }
+        }
+
+        .trans-blur { animation: animFadeBlur 0.7s ease forwards; }
+        .trans-flip { animation: animFlipPage 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .trans-zoom { animation: animZoomIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .trans-slide { animation: animSlideUp 0.6s ease forwards; }
+        .trans-iris { animation: animIrisReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .trans-shimmer { animation: animShimmerSettle 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        .media-wrap {
+            width: 100%;
+            height: 300px;
+            background: #111318;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .media-wrap img,
+        .media-wrap video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-wrap img.fit-contain {
+            object-fit: contain;
+            background: #0d1117;
+        }
+
+        .frame-caption {
+            margin-top: 12px;
+            font-size: 0.96rem;
+            line-height: 1.4;
+        }
+
+        /* ==========================================
+           16 FARKLI FİZİKSEL ÇERÇEVE TEMASI
+        ========================================== */
+
+        /* 1. POLAROID */
+        .theme-polaroid {
+            background: linear-gradient(180deg, #fffdf9, #f2eadc);
+            padding: 14px 14px 22px;
+            border-radius: 6px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.75), 0 0 0 1px rgba(212,175,55,0.4);
+            transform: rotate(-1.5deg);
+            color: #2c241b;
+            font-family: 'Segoe Script', 'Comic Sans MS', cursive;
+        }
+        .theme-polaroid::before {
+            content: '';
+            position: absolute;
+            top: -12px; left: 50%; transform: translateX(-50%) rotate(1.5deg);
+            width: 120px; height: 22px;
+            background: repeating-linear-gradient(-45deg, #8b1e24, #8b1e24 8px, #c0392b 8px, #c0392b 16px);
+            border: 1px solid rgba(212,175,55,0.7);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+        }
+
+        /* 2. ESKİ KARTPOSTAL */
+        .theme-postcard {
+            background: linear-gradient(135deg, #f5e6c8, #e6d2aa);
+            padding: 16px 16px 20px;
+            border-radius: 4px;
+            border: 4px double #7a4b2a;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.75);
+            color: #422917;
+            font-family: 'Georgia', serif;
+            transform: rotate(1deg);
+        }
+        .postcard-stamp {
+            display: none; position: absolute; top: 8px; right: 10px;
+            background: #8b1e24; color: #fff; font-size: 0.68rem;
+            padding: 4px 7px; border: 2px dashed #f5e6c8;
+            font-family: 'Courier New', monospace; font-weight: bold;
+            transform: rotate(6deg); z-index: 6;
+        }
+        .theme-postcard .postcard-stamp { display: block; }
+
+        /* 3. SİNEMA ŞERİDİ */
+        .theme-film {
+            background: #141414;
+            padding: 26px 20px 22px;
+            border-radius: 6px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 0 2px #333;
+            color: #e8c574;
+            font-family: 'Courier New', monospace;
+            background-image:
+                radial-gradient(circle, #090b10 4px, transparent 5px),
+                radial-gradient(circle, #090b10 4px, transparent 5px);
+            background-size: 20px 22px;
+            background-position: 0 4px, 0 calc(100% - 4px);
+            background-repeat: repeat-x;
+        }
+
+        /* 4. KAR KÜRESİ */
+        .theme-snowglobe {
+            background: radial-gradient(circle at top, rgba(220,240,255,0.25), rgba(15,35,60,0.65));
+            padding: 18px 18px 24px;
+            border-radius: 28px;
+            border: 2px solid rgba(160, 215, 255, 0.55);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 35px rgba(130, 200, 255, 0.25), inset 0 0 25px rgba(255,255,255,0.12);
+            color: #e6f4ff;
+            font-family: 'Georgia', serif;
+        }
+        .theme-snowglobe .media-wrap {
+            width: 280px; height: 280px; margin: 0 auto;
+            border-radius: 50%;
+            border: 5px solid rgba(255,255,255,0.75);
+            box-shadow: 0 0 25px rgba(160,220,255,0.45);
+        }
+
+        /* 5. YILBAŞI BİLETİ */
+        .theme-ticket {
+            background: linear-gradient(135deg, #1b2845, #0f172a);
+            padding: 16px 18px 20px;
+            border: 2px dashed #d4af37;
+            border-radius: 12px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.8);
+            color: #f8e7b0;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 6. KIRMIZI HEDİYE PAKETİ */
+        .theme-gift {
+            background: linear-gradient(180deg, #5c0a14, #36050b);
+            padding: 18px 18px 22px;
+            border-radius: 10px;
+            border: 3px solid #d4af37;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 25px rgba(212,175,55,0.22);
+            color: #ffefc2;
+            font-family: 'Segoe Script', cursive;
+        }
+        .gift-ribbon {
+            display: none; position: absolute; top: -14px; left: 50%;
+            transform: translateX(-50%); font-size: 1.8rem; z-index: 6;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+        }
+        .theme-gift .gift-ribbon { display: block; }
+
+        /* 7. KUZEY IŞIKLARI */
+        .theme-aurora {
+            background: linear-gradient(145deg, rgba(16, 48, 56, 0.78), rgba(20, 26, 46, 0.85));
+            padding: 14px 14px 20px;
+            border-radius: 16px;
+            border: 2px solid rgba(72, 239, 198, 0.6);
+            box-shadow: 0 0 35px rgba(72, 239, 198, 0.25), 0 20px 40px rgba(0,0,0,0.8);
+            color: #d8fff5;
+        }
+
+        /* 8. ŞÖMİNE & KÖZ */
+        .theme-fireplace {
+            background: linear-gradient(180deg, #33180c, #1c0b05);
+            padding: 15px 15px 22px;
+            border-radius: 8px;
+            border: 3px solid #d97736;
+            box-shadow: 0 0 35px rgba(255, 115, 45, 0.28), 0 20px 45px rgba(0,0,0,0.85);
+            color: #ffe0c2;
+            font-family: 'Georgia', serif;
+        }
+
+        /* 9. ALTIN VARAK ÇERÇEVE */
+        .theme-goldleaf {
+            background: linear-gradient(135deg, #2b2109, #140f04);
+            padding: 16px 16px 22px;
+            border: 5px solid transparent;
+            border-image: linear-gradient(45deg, #b88a1e, #ffe79e, #a67c1b, #fff0b8) 1;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 28px rgba(212,175,55,0.3);
+            color: #ffe8a3;
+            font-family: 'Georgia', serif;
+        }
+
+        /* 10. KARLI AHŞAP PENCERE */
+        .theme-window {
+            background: linear-gradient(180deg, #4a3222, #2b1b11);
+            padding: 18px 18px 22px;
+            border-radius: 10px 10px 4px 4px;
+            border-top: 8px solid #eef6ff;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.8), inset 0 2px 10px rgba(255,255,255,0.2);
+            color: #e8f1fa;
+            font-family: 'Segoe Script', cursive;
+        }
+
+        /* 11. GECE YARISI NEON */
+        .theme-neon {
+            background: #0b0e1a;
+            padding: 14px 14px 20px;
+            border-radius: 14px;
+            border: 2px solid #ff4d8d;
+            box-shadow: 0 0 22px rgba(255, 77, 141, 0.45), 0 0 40px rgba(64, 200, 255, 0.25);
+            color: #ffd6e6;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 600;
+        }
+
+        /* 12. DERGİ KAPAĞI */
+        .theme-magazine {
+            background: #ffffff;
+            padding: 28px 14px 18px;
+            border-radius: 4px;
+            box-shadow: 0 22px 50px rgba(0,0,0,0.8);
+            color: #111;
+            font-family: 'Georgia', serif;
+        }
+        .magazine-header {
+            display: none; position: absolute; top: 6px; left: 0; right: 0;
+            text-align: center; font-size: 0.78rem; font-weight: 900;
+            letter-spacing: 3px; color: #8b1e24;
+        }
+        .theme-magazine .magazine-header { display: block; }
+
+        /* 13. ESKİ GAZETE / KUPÜR */
+        .theme-newspaper {
+            background: #e9e2d2;
+            padding: 16px 16px 20px;
+            border: 2px solid #3a352f;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.75);
+            color: #24201b;
+            font-family: 'Courier New', monospace;
+            transform: rotate(-0.8deg);
+        }
+
+        /* 14. YILBAŞI ZARFI / MEKTUP */
+        .theme-letter {
+            background: linear-gradient(180deg, #faf6ee, #e8dcc8);
+            padding: 16px 16px 22px;
+            border-radius: 6px;
+            border-top: 6px solid #8b1e24;
+            border-bottom: 6px solid #1a472a;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.75);
+            color: #36271d;
+            font-family: 'Segoe Script', cursive;
+        }
+
+        /* 15. BUZUL KRİSTAL CAM */
+        .theme-crystal {
+            background: rgba(185, 225, 255, 0.16);
+            padding: 14px 14px 20px;
+            border-radius: 18px;
+            border: 2px solid rgba(210, 240, 255, 0.65);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 20px 45px rgba(0,0,0,0.65), 0 0 25px rgba(150,220,255,0.28);
+            color: #eef8ff;
+        }
+
+        /* 16. ZÜMRÜT ÇAM DEFTERİ */
+        .theme-emerald {
+            background: linear-gradient(160deg, #123326, #0a1f17);
+            padding: 16px 16px 22px;
+            border-radius: 8px;
+            border: 2px solid #d4af37;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.85);
+            color: #f0e6c8;
+            font-family: 'Georgia', serif;
+        }
+
+        /* 28. Görsel Özel Okunaklı Sohbet Çerçevesi */
+        .theme-chat-clear {
+            background: linear-gradient(180deg, #161b26, #0e121a);
+            padding: 14px 14px 18px;
+            border-radius: 14px;
+            border: 2px solid #58a6ff;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 22px rgba(88,166,255,0.25);
+            color: #e6edf3;
+            font-family: 'Segoe UI', sans-serif;
+            transform: rotate(0deg) !important;
+        }
+        .theme-chat-clear .media-wrap {
+            height: 360px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .img-fallback-msg {
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            padding: 16px;
+            line-height: 1.5;
+        }
+
+        .nav-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .nav-btn {
+            padding: 11px 14px;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 500px) {
+            .card { padding: 24px 16px; }
+            .media-wrap { height: 260px; }
+            .theme-snowglobe .media-wrap { width: 235px; height: 235px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-container">
+        <img id="bg-image" src="sandik_kilitli.png" alt="Yılbaşı Sandığı" class="blurred">
+    </div>
+
+    <div id="atmosphere-overlay"></div>
+    <div id="shimmer-overlay"></div>
+    <canvas id="fxCanvas"></canvas>
+
+    <div class="overlay-wrapper">
+
+        <!-- 1. Karşılama Ekranı -->
+        <div id="step-welcome" class="card">
+            <h1>✨ Hoş Geldin ✨</h1>
+            <p>
+                Bu hediyeyi sana özel olarak hazırladım ve içerisine koca bir yılı beraber sığdırmayı başardık.
+            </p>
+            <button class="btn" onclick="goToPassword()">Sonraki</button>
+        </div>
+
+        <!-- 2. Şifre Ekranı -->
+        <div id="step-password" class="card hidden">
+            <h2>Sandık Kilitli</h2>
+            <p class="hint">İpucu: Biraz ben, biraz sen var</p>
+            <input type="password" id="pin-input" placeholder="Şifreyi gir..." maxlength="10" onkeypress="if(event.key==='Enter') checkPassword()">
+            <button class="btn" onclick="checkPassword()">Kilidi Çöz</button>
+            <div id="pin-error" class="error-msg"></div>
+        </div>
+
+        <!-- 3. Sorular Ekranı -->
+        <div id="step-quiz" class="card hidden">
+            <span id="question-badge" class="step-badge">1 / 3</span>
+            <h2 id="question-text">Soru yükleniyor...</h2>
+            <input type="text" id="answer-input" placeholder="Cevabını yaz..." onkeypress="if(event.key==='Enter') checkAnswer()">
+            <button class="btn" onclick="checkAnswer()">Cevapla</button>
+            <div id="quiz-error" class="error-msg"></div>
+        </div>
+
+        <!-- 4. Final Not Ekranı -->
+        <div id="step-note" class="card hidden">
+            <h2>❄️ Sana... ❄️</h2>
+            <p>
+                Hayatımdaki en kötü yılı en özel yıl yaptığın için sana çok teşekkür ederim, seni çok seviyorum. Bundan sonraki her yılımda, her uyandığımda ve her nefesimde yine sen ol. Sadece sen...
+            </p>
+            <button class="btn" onclick="showGallery()">Anılarımıza Bak</button>
+        </div>
+
+        <!-- 5. 16 Farklı Fiziksel Tema & Zengin Efektli Galeri Ekranı -->
+        <div id="step-gallery" class="card hidden">
+            <h2>🎄 Anılarımız 🎄</h2>
+            <span id="photo-counter" class="step-badge">1 / 41</span>
+            <div id="theme-name" class="theme-name">Tema yükleniyor...</div>
+
+            <div class="stage">
+                <div id="memory-frame" class="memory-frame theme-polaroid">
+                    <div class="magazine-header">SPECIAL EDITION • 2026</div>
+                    <div class="postcard-stamp">31 ARALIK<br>2026</div>
+                    <div class="gift-ribbon">🎀</div>
+                    <div id="media-wrap" class="media-wrap"></div>
+                    <div id="frame-caption" class="frame-caption">2026 Hatırası #1</div>
+                </div>
+            </div>
+
+            <div class="nav-row">
+                <button id="prev-btn" class="btn nav-btn" onclick="prevMedia()">← Önceki</button>
+                <button id="next-btn" class="btn nav-btn" onclick="nextMedia()">Sonraki →</button>
+            </div>
+            <button class="btn btn-outline" onclick="backToNote()">Nota Geri Dön</button>
+        </div>
+
+    </div>
+
+    <script>
+        const bgImage = document.getElementById('bg-image');
+        const atmoOverlay = document.getElementById('atmosphere-overlay');
+        const shimmerOverlay = document.getElementById('shimmer-overlay');
+
+        const questions = [
+            {
+                text: "1. Beyaz ve Siyah",
+                answers: ["beşiktaş", "besiktas"],
+                nextImg: "sandik_2kilit.png"
+            },
+            {
+                text: "2. Memurların ve bizim beklediğimiz tarih",
+                answers: ["1", "bir", "bir i", "1 i", "1'i", "ayın 1'i", "ayin 1'i", "ayın biri"],
+                nextImg: "sandik_1kilit.png"
+            },
+            {
+                text: "3. Siyah kurt ve beyaz kurt bir sürü kurmak istemişler. Sürünün ilk üyesinin ismi?",
+                answers: ["asena"],
+                nextImg: "sandik_kilitsiz.png"
+            }
+        ];
+
+        const memoryMedia = [
+            "WhatsApp Image 2026-12-29 at 21.34.41 (4).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.41 (1).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.41 (2).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.41 (3).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.41 (5).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.41 (6).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.41 (7).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.41.jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (1).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (2).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (3).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (4).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (5).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (6).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (7).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (8).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (9).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (10).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (11).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (12).jpeg", // 20. görsel (index 19) - Kar Küresi YOK
+            "WhatsApp Image 2026-12-29 at 21.34.42 (13).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (14).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (15).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (16).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (17).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (18).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (19).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (20).jpeg", // 28. görsel (index 27) - Mesaj SS
+            "WhatsApp Image 2026-12-29 at 21.34.42 (21).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (22).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (23).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (24).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (25).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (26).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (27).jpeg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (28).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (29).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42 (30).jpg",
+            "WhatsApp Image 2026-12-29 at 21.34.42.jpeg",
+            "WhatsApp Image 2026-12-29 at 21.35.27.jpeg",
+            "WhatsApp Video 2026-12-29 at 21.34.42.mp4"
+        ];
+
+        // 16 FARKLI FİZİKSEL TEMA
+        const masterThemes = [
+            { name: "📸 Klasik Yılbaşı Polaroid", frameClass: "theme-polaroid", fx: "snow", trans: "trans-shimmer", shimmer: true, atmo: "radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 70%)", captionSuffix: "❄️" },
+            { name: "📮 Eski Kartpostal", frameClass: "theme-postcard", fx: "bokeh", trans: "trans-flip", shimmer: false, atmo: "radial-gradient(circle at center, rgba(212,175,55,0.14), transparent 70%)", captionSuffix: "✉️" },
+            { name: "🎞️ Sinema Şeridi", frameClass: "theme-film", fx: "shooting", trans: "trans-blur", shimmer: true, atmo: "linear-gradient(180deg, rgba(0,0,0,0.45), transparent 40%, rgba(0,0,0,0.45))", captionSuffix: "🎬" },
+            { name: "🔮 Kar Küresi", frameClass: "theme-snowglobe", fx: "crystals", trans: "trans-iris", shimmer: false, atmo: "radial-gradient(circle at center, rgba(130,200,255,0.24), transparent 65%)", captionSuffix: "💎" },
+            { name: "🎟️ Yılbaşı Gecesi Bileti", frameClass: "theme-ticket", fx: "confetti", trans: "trans-flip", shimmer: false, atmo: "radial-gradient(circle at bottom, rgba(212,175,55,0.18), transparent 65%)", captionSuffix: "🥂" },
+            { name: "🎁 Kırmızı Hediye Paketi", frameClass: "theme-gift", fx: "hearts", trans: "trans-zoom", shimmer: false, atmo: "radial-gradient(circle at center, rgba(180,30,45,0.22), transparent 70%)", captionSuffix: "❤️" },
+            { name: "🌌 Kuzey Işıkları", frameClass: "theme-aurora", fx: "goldspark", trans: "trans-iris", shimmer: false, atmo: "linear-gradient(120deg, rgba(0,255,190,0.18), rgba(90,120,255,0.14), transparent 75%)", captionSuffix: "✨" },
+            { name: "🔥 Şömine & Sıcak Köz", frameClass: "theme-fireplace", fx: "embers", trans: "trans-slide", shimmer: false, atmo: "radial-gradient(circle at bottom, rgba(255,100,30,0.26), transparent 65%)", captionSuffix: "🕯️" },
+            { name: "👑 Altın Varak Çerçeve", frameClass: "theme-goldleaf", fx: "goldspark", trans: "trans-shimmer", shimmer: true, atmo: "radial-gradient(circle at center, rgba(212,175,55,0.2), transparent 70%)", captionSuffix: "🌟" },
+            { name: "🪟 Karlı Ahşap Pencere", frameClass: "theme-window", fx: "snow", trans: "trans-blur", shimmer: false, atmo: "linear-gradient(180deg, rgba(200,225,255,0.15), transparent 60%)", captionSuffix: "🌲" },
+            { name: "🎆 Gece Yarısı Neon", frameClass: "theme-neon", fx: "shooting", trans: "trans-zoom", shimmer: false, atmo: "radial-gradient(circle at center, rgba(255,77,141,0.18), transparent 70%)", captionSuffix: "💖" },
+            { name: "📖 Dergi Kapağı 2026", frameClass: "theme-magazine", fx: "confetti", trans: "trans-flip", shimmer: true, atmo: "radial-gradient(circle at top, rgba(255,255,255,0.1), transparent 70%)", captionSuffix: "📸" },
+            { name: "📰 Eski Gazete Kupürü", frameClass: "theme-newspaper", fx: "bokeh", trans: "trans-slide", shimmer: false, atmo: "radial-gradient(circle at center, rgba(160,140,100,0.16), transparent 70%)", captionSuffix: "🗞️" },
+            { name: "💌 Yılbaşı Zarfı", frameClass: "theme-letter", fx: "hearts", trans: "trans-iris", shimmer: false, atmo: "radial-gradient(circle at center, rgba(180,40,55,0.15), transparent 70%)", captionSuffix: "🎄" },
+            { name: "🧊 Buzul Kristal Cam", frameClass: "theme-crystal", fx: "crystals", trans: "trans-blur", shimmer: false, atmo: "radial-gradient(circle at top, rgba(150,220,255,0.2), transparent 70%)", captionSuffix: "❄️" },
+            { name: "🌲 Zümrüt Çam Defteri", frameClass: "theme-emerald", fx: "embers", trans: "trans-zoom", shimmer: true, atmo: "radial-gradient(circle at bottom, rgba(25,95,60,0.28), transparent 70%)", captionSuffix: "🔔" }
+        ];
+
+        // Dairesel olmaması ve tam sığması (fit-contain) gereken görseller (0 tabanlı index)
+        const noCircleIndices = [19, 27]; // 20. ve 28. görsel
+
+        let currentQuestionIndex = 0;
+        let currentMediaIndex = 0;
+        let currentFx = "snow";
+
+        function switchCard(hideId, showId) {
+            document.getElementById(hideId).classList.add('hidden');
+            document.getElementById(showId).classList.remove('hidden');
+        }
+
+        function triggerShake(elementId) {
+            const el = document.getElementById(elementId);
+            el.classList.remove('shake');
+            void el.offsetWidth;
+            el.classList.add('shake');
+        }
+
+        function triggerShimmer() {
+            shimmerOverlay.classList.remove('shimmer-active');
+            void shimmerOverlay.offsetWidth;
+            shimmerOverlay.classList.add('shimmer-active');
+        }
+
+        function normalizeText(text) {
+            return text.trim().toLocaleLowerCase('tr-TR');
+        }
+
+        function stopActiveVideo() {
+            const activeVideo = document.querySelector('#media-wrap video');
+            if (activeVideo) {
+                activeVideo.pause();
+                activeVideo.currentTime = 0;
+                activeVideo.removeAttribute('src');
+                activeVideo.load();
+            }
+        }
+
+        function goToPassword() {
+            switchCard('step-welcome', 'step-password');
+            document.getElementById('pin-input').focus();
+        }
+
+        function checkPassword() {
+            const val = document.getElementById('pin-input').value.trim();
+            const err = document.getElementById('pin-error');
+
+            if (val === "1747") {
+                err.textContent = "";
+                bgImage.classList.remove('blurred');
+                bgImage.classList.add('clear');
+
+                setTimeout(() => {
+                    loadQuestion();
+                    switchCard('step-password', 'step-quiz');
+                    document.getElementById('answer-input').focus();
+                }, 1000);
+            } else {
+                err.textContent = "Yanlış şifre, tekrar dene.";
+                triggerShake('step-password');
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-badge').textContent = `${currentQuestionIndex + 1} / ${questions.length}`;
+            document.getElementById('question-text').textContent = q.text;
+            document.getElementById('answer-input').value = "";
+            document.getElementById('quiz-error').textContent = "";
+        }
+
+        function checkAnswer() {
+            const userAns = normalizeText(document.getElementById('answer-input').value);
+            const q = questions[currentQuestionIndex];
+            const err = document.getElementById('quiz-error');
+
+            if (q.answers.includes(userAns)) {
+                err.textContent = "";
+                bgImage.style.opacity = '0.25';
+                setTimeout(() => {
+                    bgImage.src = q.nextImg;
+                    bgImage.style.opacity = '1';
+                }, 300);
+
+                currentQuestionIndex++;
+
+                if (currentQuestionIndex < questions.length) {
+                    setTimeout(() => {
+                        loadQuestion();
+                        document.getElementById('answer-input').focus();
+                    }, 500);
+                } else {
+                    document.getElementById('step-quiz').classList.add('hidden');
+                    setTimeout(() => {
+                        bgImage.style.opacity = '0.25';
+                        setTimeout(() => {
+                            bgImage.src = "sandik_acik.png";
+                            bgImage.style.opacity = '1';
+                        }, 300);
+                        setTimeout(() => {
+                            document.getElementById('step-note').classList.remove('hidden');
+                        }, 900);
+                    }, 1200);
+                }
+            } else {
+                err.textContent = "Doğru değil gibi, bir kez daha düşün...";
+                triggerShake('step-quiz');
+            }
+        }
+
+        function showGallery() {
+            currentMediaIndex = 0;
+            renderMedia();
+            switchCard('step-note', 'step-gallery');
+        }
+
+        function createSmartImage(fileName, altText, isContain = false) {
+            const img = document.createElement('img');
+            img.alt = altText;
+            if (isContain) img.classList.add('fit-contain');
+
+            const baseNoExt = fileName.replace(/\.(jpg|jpeg|png)$/i, '');
+            const candidates = [...new Set([
+                fileName,
+                encodeURI(fileName),
+                baseNoExt + '.jpeg',
+                baseNoExt + '.jpg',
+                encodeURI(baseNoExt + '.jpeg'),
+                encodeURI(baseNoExt + '.jpg')
+            ])];
+
+            let attempt = 0;
+            img.onerror = () => {
+                attempt++;
+                if (attempt < candidates.length) {
+                    img.src = candidates[attempt];
+                } else {
+                    const msg = document.createElement('div');
+                    msg.className = 'img-fallback-msg';
+                    msg.textContent = `Görsel bulunamadı: ${fileName}`;
+                    if (img.parentElement) {
+                        img.parentElement.innerHTML = '';
+                        img.parentElement.appendChild(msg);
+                    }
+                }
+            };
+
+            img.src = candidates[0];
+            return img;
+        }
+
+        function renderMedia() {
+            const frame = document.getElementById('memory-frame');
+            const wrap = document.getElementById('media-wrap');
+            const counter = document.getElementById('photo-counter');
+            const themeLabel = document.getElementById('theme-name');
+            const caption = document.getElementById('frame-caption');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            stopActiveVideo();
+
+            const src = memoryMedia[currentMediaIndex];
+            const isNoCircle = noCircleIndices.includes(currentMediaIndex);
+
+            let theme = masterThemes[currentMediaIndex % masterThemes.length];
+            if (currentMediaIndex === 27) {
+                // 28. görsel: Mesajlaşma ekran görüntüsü -> okunaklı tam ekran çerçeve
+                theme = {
+                    name: "💬 Mesaj Hatırası (Tam Ekran)",
+                    frameClass: "theme-chat-clear",
+                    fx: "bokeh",
+                    trans: "trans-blur",
+                    shimmer: false,
+                    atmo: "radial-gradient(circle at center, rgba(88,166,255,0.16), transparent 70%)",
+                    captionSuffix: "💙"
+                };
+            } else if (currentMediaIndex === 19) {
+                // 20. görsel: Kar Küresi yerine dikdörtgen Altın Varak Çerçeve
+                theme = masterThemes[8];
+            }
+
+            setFx(theme.fx);
+            atmoOverlay.style.background = theme.atmo;
+            atmoOverlay.style.opacity = "1";
+
+            if (theme.shimmer) triggerShimmer();
+
+            frame.className = `memory-frame ${theme.frameClass}`;
+            void frame.offsetWidth;
+            frame.classList.add(theme.trans);
+
+            wrap.innerHTML = "";
+            if (src.toLowerCase().endsWith('.mp4')) {
+                const video = document.createElement('video');
+                video.src = encodeURI(src);
+                video.controls = true;
+                video.playsInline = true;
+                video.autoplay = true;
+                video.muted = false;
+                wrap.appendChild(video);
+                caption.textContent = `Yeni Yıl Final Videosu ${theme.captionSuffix}`;
+            } else {
+                wrap.appendChild(createSmartImage(src, `Anı ${currentMediaIndex + 1}`, isNoCircle));
+                caption.textContent = `2026 Hatırası #${currentMediaIndex + 1} ${theme.captionSuffix}`;
+            }
+
+            themeLabel.textContent = theme.name;
+            counter.textContent = `${currentMediaIndex + 1} / ${memoryMedia.length}`;
+            prevBtn.disabled = currentMediaIndex === 0;
+            nextBtn.disabled = currentMediaIndex === memoryMedia.length - 1;
+        }
+
+        function prevMedia() {
+            if (currentMediaIndex > 0) {
+                currentMediaIndex--;
+                renderMedia();
+            }
+        }
+
+        function nextMedia() {
+            if (currentMediaIndex < memoryMedia.length - 1) {
+                currentMediaIndex++;
+                renderMedia();
+            }
+        }
+
+        function backToNote() {
+            stopActiveVideo();
+            setFx("snow");
+            atmoOverlay.style.opacity = "0";
+            switchCard('step-gallery', 'step-note');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const galleryOpen = !document.getElementById('step-gallery').classList.contains('hidden');
+            if (!galleryOpen) return;
+            if (e.key === 'ArrowRight') nextMedia();
+            if (e.key === 'ArrowLeft') prevMedia();
+        });
+
+        // Telefonda parmakla sağa-sola kaydırma (Touch Swipe) desteği
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const swipeStage = document.querySelector('.stage');
+
+        swipeStage.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        swipeStage.addEventListener('touchend', (e) => {
+            const galleryOpen = !document.getElementById('step-gallery').classList.contains('hidden');
+            if (!galleryOpen) return;
+
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const diffX = touchEndX - touchStartX;
+            const diffY = touchEndY - touchStartY;
+
+            // Dikey kaydırma (scroll) değil de yatay kaydırma ise tetikle
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 45) {
+                if (diffX < 0) nextMedia(); // Sola kaydırınca sonraki
+                else prevMedia();           // Sağa kaydırınca önceki
+            }
+        }, { passive: true });
+
+        /* ==========================================
+           DİNAMİK PARÇACIK MOTORU (8 FARKLI EFEKT)
+        ========================================== */
+        const canvas = document.getElementById('fxCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function setFx(fxType) {
+            if (currentFx === fxType && particles.length > 0) return;
+            currentFx = fxType;
+            particles = [];
+
+            const confettiColors = ["#d4af37", "#ff4d6d", "#48efc6", "#ffffff", "#ffb703"];
+            const bokehColors = ["rgba(255,215,130,0.45)", "rgba(255,248,220,0.35)", "rgba(212,175,55,0.4)"];
+
+            let count = 65;
+            if (fxType === "hearts") count = 26;
+            else if (fxType === "snow") count = 90;
+            else if (fxType === "bokeh") count = 22;
+            else if (fxType === "shooting") count = 14;
+            else if (fxType === "crystals") count = 42;
+
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: fxType === "bokeh" ? (Math.random() * 22 + 12) : (Math.random() * 3 + 1.2),
+                    vy: fxType === "embers" || fxType === "hearts"
+                        ? -(Math.random() * 1.4 + 0.5)
+                        : (fxType === "shooting" ? Math.random() * 3 + 2.5 : (Math.random() * 1.1 + 0.4)),
+                    vx: fxType === "shooting"
+                        ? -(Math.random() * 4.5 + 3.5)
+                        : (Math.random() * 0.8 - 0.4),
+                    color: fxType === "bokeh"
+                        ? bokehColors[Math.floor(Math.random() * bokehColors.length)]
+                        : confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    alpha: Math.random() * 0.6 + 0.35,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawFx() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+
+                if (currentFx === "snow") {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentFx === "goldspark") {
+                    ctx.fillStyle = "#ffd97d";
+                    ctx.shadowColor = "#d4af37";
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentFx === "confetti") {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.r * 2.2, p.r * 1.3);
+                } else if (currentFx === "embers") {
+                    ctx.fillStyle = "#ff7b29";
+                    ctx.shadowColor = "#ff4500";
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentFx === "hearts") {
+                    ctx.font = `${p.r * 6}px serif`;
+                    ctx.fillText("❤️", p.x, p.y);
+                } else if (currentFx === "bokeh") {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentFx === "crystals") {
+                    p.phase += 0.04;
+                    ctx.fillStyle = "#b8ecff";
+                    ctx.shadowColor = "#7fd4f5";
+                    ctx.shadowBlur = 8;
+                    ctx.font = `${p.r * 4.5 + Math.sin(p.phase) * 2}px sans-serif`;
+                    ctx.fillText("✦", p.x, p.y);
+                } else if (currentFx === "shooting") {
+                    const grad = ctx.createLinearGradient(p.x, p.y, p.x + 55, p.y - 35);
+                    grad.addColorStop(0, "rgba(255, 240, 190, 0.95)");
+                    grad.addColorStop(1, "rgba(255, 240, 190, 0)");
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x + 55, p.y - 35);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (currentFx === "shooting") {
+                    if (p.y > height + 60 || p.x < -80) {
+                        p.x = width + Math.random() * 200;
+                        p.y = Math.random() * (height * 0.6) - 60;
+                    }
+                } else if (p.vy > 0 && p.y > height + 25) {
+                    p.y = -25;
+                    p.x = Math.random() * width;
+                } else if (p.vy < 0 && p.y < -25) {
+                    p.y = height + 25;
+                    p.x = Math.random() * width;
+                }
+
+                if (currentFx !== "shooting") {
+                    if (p.x > width + 30) p.x = -30;
+                    if (p.x < -30) p.x = width + 30;
+                }
+            }
+
+            requestAnimationFrame(drawFx);
+        }
+
+        setFx("snow");
+        drawFx();
+    </script>
+</body>
+</html>
